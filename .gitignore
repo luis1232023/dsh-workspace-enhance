@@ -1,0 +1,16 @@
+# Dependencies / build cache
+node_modules/
+.npm-cache/
+
+# Built sourcemaps (lib/client.js itself is committed so the package is
+# installable without a build step)
+lib/client.js.map
+
+# Test build artifacts / scratch output
+scripts/.render-*.cjs
+scripts/.test-*.txt
+scripts/.stubs/
+
+# OS / editor noise
+Thumbs.db
+.DS_Store

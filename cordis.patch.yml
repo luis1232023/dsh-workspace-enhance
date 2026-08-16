@@ -1,0 +1,14 @@
+# Bundle patch for dsh-workspace-enhance.
+#
+# Because this package declares `dsh.bundle.patch`, installing it through
+# `dsh plugin --profile web add <spec>` automatically appends the package to
+# the profile's `dsh.profile.bundles` list, and this patch becomes one
+# configuration layer of the profile's tree: one plugin row.
+#
+# The row name matches the package name; the Loader resolves the node half
+# (`lib/index.js`) into the host process and the browser half (`lib/client.js`,
+# declared via `dsh.client` + `exports["./client"]`) into the web boot graph.
+
+- insert:
+    - id: dsh-workspace-enhance
+      name: 'dsh-workspace-enhance'
