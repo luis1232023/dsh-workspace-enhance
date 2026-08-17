@@ -99,6 +99,18 @@ check('git/log commits', log.commits.length === 2);
 check('git/log refs on head', log.commits[0].refs.includes('HEAD'));
 check('git/log field order', log.commits[0].subject === 'second' && log.commits[1].subject === 'first');
 
+// git/log with graph — regression: `--graph` must be a git-log option (after
+// the subcommand), not a global one (`git --graph log ...` fails with
+// "unknown option: --graph").
+const logGraph = await call('git/log', { path: repo, count: 10, graph: true });
+check('git/log graph isRepo', logGraph.isRepo === true);
+check(
+  'git/log graph commits',
+  logGraph.commits.length === 2 && /^[0-9a-f]{40}$/.test(logGraph.commits[0].hash),
+  JSON.stringify(logGraph),
+);
+check('git/log graph subjects', logGraph.commits[0].subject === 'second' && logGraph.commits[1].subject === 'first');
+
 // git/status dirty
 await fsp.writeFile(path.join(repo, 'a.js'), 'dirty\n', 'utf8');
 const st2 = await call('git/status', { path: repo });

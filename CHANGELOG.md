@@ -25,6 +25,10 @@
   使测试真实通过（此前为失效断言，从未执行到）。
 - `scripts/test-real-store.mjs`：修正 `new Set(undefined)` 会抛错的错误前提
   （JS 中返回空集），改为验证部分状态重水合下防护模式的安全性。
+- `lib/index.js`：修复 Git Graph 视图报 `unknown option: --graph` ——
+  `--graph` 被 `unshift` 到了 `log` 子命令之前（`git --graph log …`），改为追加
+  到选项末尾（`git log … --graph`）；同时把 `-n <count>` 拆成独立参数；
+  新增 graph 模式回归测试。
 
 ## [0.1.0] - 2025-01-01
 
