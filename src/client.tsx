@@ -4,7 +4,7 @@
  * Registers two slot contributions:
  *   1. `sidebar.workspaces` (priority -1, shadowing the built-in browser):
  *      the workspace-folder region — each folder expands into per-folder
- *      会话 / 文件浏览 / Git sub-tabs (Git only when the folder is a repo).
+ *      任务 / 文件浏览 / Git sub-tabs (Git only when the folder is a repo).
  *   2. `shell.overlay` (additive list entry): the right-side file preview
  *      panel.
  *
@@ -100,7 +100,7 @@ export function apply(ctx: ClientContext): void {
     connectWorkspace: (workspaceId) => ctx.workspaces.connectWorkspace(workspaceId),
     renameSession: async (id, title) => {
       const binding = ctx.sessions.binding(id);
-      if (!binding) throw new Error('会话不可用');
+      if (!binding) throw new Error('任务不可用');
       const result = await binding.session.rename(title);
       if (!result.ok) throw new Error(result.error.message);
     },

@@ -275,6 +275,11 @@ span.dwe-dot-slot[data-state='done'] {
   color: var(--dsw-alias-label-tertiary, #8a8f98);
 }
 
+/* current session: lit blue dot, same color as the folder row's active state */
+span.dwe-dot-slot[data-state='done'].dwe-dot-current {
+  color: var(--dsw-alias-state-business-primary, #4f8cff);
+}
+
 .dwe-folder-slot[data-active='true'] {
   color: var(--dsw-alias-state-business-primary, #4f8cff);
 }

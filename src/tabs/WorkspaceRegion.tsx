@@ -5,7 +5,7 @@
  * 32px session rows with the status dot left of the title), the right-aligned
  * section header (expandable search / add workspace / view options), group and
  * flat view modes, and an ungrouped bucket. Each folder expands into per-folder
- * sub-tabs (会话 / 文件浏览 / Git).
+ * sub-tabs (任务 / 文件浏览 / Git).
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SessionId, SessionSearchResultItem, SessionSummary, WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-client-runtime/client';
@@ -207,7 +207,7 @@ export function WorkspaceRegion(props: WorkspaceRegionProps) {
   };
 
   const folderMenuItems = (w: WorkspaceView) => [
-    { label: '新建会话', onSelect: () => face.startSession(w.workspaceId) },
+    { label: '新建任务', onSelect: () => face.startSession(w.workspaceId) },
     {
       label: '重命名',
       onSelect: () => setDialog({ kind: 'rename-workspace', id: w.workspaceId, title: w.title }),
@@ -234,7 +234,7 @@ export function WorkspaceRegion(props: WorkspaceRegionProps) {
             key={id}
             type="button"
             className="dwe-rail-button"
-            title={{ sessions: '会话', files: '文件', git: 'Git' }[id]}
+            title={{ sessions: '任务', files: '文件', git: 'Git' }[id]}
             onClick={() => {
               const cur = sessions.current ? sessions.byId[sessions.current] : undefined;
               const target =
@@ -259,15 +259,15 @@ export function WorkspaceRegion(props: WorkspaceRegionProps) {
       {/* ── section header: label / search / add / view (built-in aligned) ── */}
       <div className="dwe-section-header">
         <span className="dwe-section-label" data-hidden={searchOpen || undefined}>
-          {groupBy === 'flat' ? '会话' : '工作区'}
+          {groupBy === 'flat' ? '任务' : '工作区'}
         </span>
         <span className="dwe-search-slot" data-open={searchOpen || undefined}>
           <div className="dwe-search" data-open={searchOpen || undefined}>
             <button
               type="button"
               className="dwe-search-button"
-              aria-label="搜索会话"
-              title="搜索会话"
+              aria-label="搜索任务"
+              title="搜索任务"
               onClick={() => {
                 const next = !searchOpen;
                 setSearchOpen(next);
@@ -283,7 +283,7 @@ export function WorkspaceRegion(props: WorkspaceRegionProps) {
             <input
               ref={searchInputRef}
               className="dwe-search-input"
-              placeholder="搜索会话…"
+              placeholder="搜索任务…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
@@ -369,7 +369,7 @@ export function WorkspaceRegion(props: WorkspaceRegionProps) {
                   onClick={() => face.openSession(r.session.id)}
                 >
                   <span className="dwe-search-result-heading">
-                    <SessionStatusDot session={r.session} />
+                    <SessionStatusDot session={r.session} current={r.session.id === sessions.current} />
                     <span className="dwe-search-result-title">{r.session.displayTitle}</span>
                   </span>
                   <span className="dwe-search-result-meta">
@@ -385,7 +385,7 @@ export function WorkspaceRegion(props: WorkspaceRegionProps) {
             ) : searchBusy ? (
               <div className="dwe-search-status">搜索中…</div>
             ) : (
-              <div className="dwe-search-status">无匹配会话</div>
+              <div className="dwe-search-status">无匹配任务</div>
             )}
           </div>
         ) : groupBy === 'flat' ? (
@@ -410,14 +410,14 @@ export function WorkspaceRegion(props: WorkspaceRegionProps) {
               />
             ))}
             {flatSessions.length === 0 ? (
-              <div className="dwe-empty">暂无会话</div>
+              <div className="dwe-empty">暂无任务</div>
             ) : null}
           </div>
         ) : (
           <>
             {workspaces.items.length === 0 && ungroupedSessions.length === 0 ? (
               <div className="dwe-empty">
-                暂无工作区与会话。点击右上角「＋」添加工作区，或从新建会话开始。
+                暂无工作区与任务。点击右上角「＋」添加工作区，或从新建任务开始。
               </div>
             ) : null}
 
@@ -547,15 +547,15 @@ export function WorkspaceRegion(props: WorkspaceRegionProps) {
           onCancel={() => setDialog(null)}
           onConfirm={() => runDialog(() => face.deleteWorkspace(dialog.id))}
         >
-          删除工作区「{dialog.title}」只会移除其注册记录，目录与其中的会话日志都会保留，会话将转入未分组。
+          删除工作区「{dialog.title}」只会移除其注册记录，目录与其中的任务日志都会保留，任务将转入未分组。
         </ConfirmModal>
       ) : null}
 
       {dialog?.kind === 'rename-session' ? (
         <PromptModal
-          title="重命名会话"
+          title="重命名任务"
           initial={dialog.title}
-          placeholder="会话标题"
+          placeholder="任务标题"
           busy={busy}
           error={dialogError}
           onCancel={() => setDialog(null)}
@@ -565,7 +565,7 @@ export function WorkspaceRegion(props: WorkspaceRegionProps) {
 
       {dialog?.kind === 'delete-session' ? (
         <ConfirmModal
-          title="彻底删除会话"
+          title="彻底删除任务"
           danger
           busy={busy}
           error={dialogError}
@@ -584,7 +584,7 @@ export function WorkspaceRegion(props: WorkspaceRegionProps) {
             })
           }
         >
-          将永久删除会话「{dialog.title || dialog.id}」的全部日志与记录，<b>无法恢复</b>。确定继续吗？
+          将永久删除任务「{dialog.title || dialog.id}」的全部日志与记录，<b>无法恢复</b>。确定继续吗？
         </ConfirmModal>
       ) : null}
     </div>

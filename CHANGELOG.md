@@ -17,6 +17,13 @@
 - CI：`.github/workflows/ci.yml`（install → typecheck → build → test）。
 - README：新增徽章、贡献指引、Staying informed 与 FAQ 小节。
 
+### 变更
+
+- UI：工作区文件夹下的子 Tab「会话」更名为「任务」（任务 / 文件 / Git），相关
+  菜单、弹窗、空态、搜索等用户可见文案同步更新。
+- UI：当前任务所在行的状态圆点点亮为蓝色（与文件夹行的激活态同色），仅非当前
+  空闲任务保持灰色圆点。
+
 ### 修复
 
 - `scripts/dry-run-client.mjs`：按 shell 实际契约（loader `factory(require)` 的
@@ -29,6 +36,11 @@
   `--graph` 被 `unshift` 到了 `log` 子命令之前（`git --graph log …`），改为追加
   到选项末尾（`git log … --graph`）；同时把 `-n <count>` 拆成独立参数；
   新增 graph 模式回归测试。
+- `scripts/render-git-test.tsx`：补上缺失的 `./hook-resolver` 导入（与
+  render-tabs 测试一致，对 primitives 做隔离——否则会加载真实的
+  `dsh-client-ui-primitives`，其顶层 `katex` CSS 导入在 Node 下直接崩溃）；
+  并在断言提交行前先切换到 Graph 视图（GitPanel 默认视图为 Changes，
+  旧产物与当前源码已脱节）。
 
 ## [0.1.0] - 2025-01-01
 

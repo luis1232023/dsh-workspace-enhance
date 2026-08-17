@@ -32,6 +32,6 @@
 
 - 插件 node 半边注册的 RPC 通道 `/dsh-workspace-enhance` 依赖 loopback 信任，
   端点对连接方不设额外鉴权；请勿在不可信网络环境中暴露 DSH Web 端口。
-- 「会话彻底删除」会直接删除 `$DSH_HOME/sessions/<scope>/<sessionId>/` 目录，
+- 「任务彻底删除」会直接删除 `$DSH_HOME/sessions/<scope>/<sessionId>/` 目录，
   不可恢复，UI 已做二次确认，服务端不做额外回收站。
 - Git 相关端点为只读（log / show / status），不含任何写操作。

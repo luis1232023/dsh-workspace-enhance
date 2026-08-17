@@ -1,5 +1,5 @@
 /**
- * Per-workspace sub-tabs: 会话 / 文件浏览 / Git under one workspace folder.
+ * Per-workspace sub-tabs: 任务 / 文件浏览 / Git under one workspace folder.
  * The Git tab only appears once the host confirms the folder is a git
  * repository (git/status isRepo); non-repo folders never show it.
  */
@@ -58,7 +58,7 @@ export function WorkspaceFolderTabs({
   const effectiveTab: TabId = tab === 'git' && gitState !== 'yes' ? 'sessions' : tab;
 
   const tabs: { id: TabId; label: string }[] = [
-    { id: 'sessions', label: '会话' },
+    { id: 'sessions', label: '任务' },
     { id: 'files', label: '文件' },
   ];
   if (gitState === 'yes') tabs.push({ id: 'git', label: 'Git' });

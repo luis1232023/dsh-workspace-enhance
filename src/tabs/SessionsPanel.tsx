@@ -1,5 +1,5 @@
 /**
- * 会话 tab (scoped to one workspace folder): sessions of that workspace with
+ * 任务 tab (scoped to one workspace folder): sessions of that workspace with
  * open / rename / archive / hard-delete actions, using the built-in-aligned
  * SessionRow (status dot left of the title, time hidden on hover).
  */
@@ -81,7 +81,7 @@ export function SessionsPanel({
   if (rows.length === 0) {
     return (
       <div className="dwe-empty" style={{ paddingTop: 4 }}>
-        暂无会话
+        暂无任务
       </div>
     );
   }
@@ -110,9 +110,9 @@ export function SessionsPanel({
 
       {dialog?.kind === 'rename-session' ? (
         <PromptModal
-          title="重命名会话"
+          title="重命名任务"
           initial={dialog.title}
-          placeholder="会话标题"
+          placeholder="任务标题"
           busy={busy}
           error={dialogError}
           onCancel={() => setDialog(null)}
@@ -122,7 +122,7 @@ export function SessionsPanel({
 
       {dialog?.kind === 'delete-session' ? (
         <ConfirmModal
-          title="彻底删除会话"
+          title="彻底删除任务"
           danger
           busy={busy}
           error={dialogError}
@@ -130,7 +130,7 @@ export function SessionsPanel({
           onCancel={() => setDialog(null)}
           onConfirm={() => handleDeleteSession(dialog.id)}
         >
-          将永久删除会话「{dialog.title || dialog.id}」的全部日志与记录，<b>无法恢复</b>。确定继续吗？
+          将永久删除任务「{dialog.title || dialog.id}」的全部日志与记录，<b>无法恢复</b>。确定继续吗？
         </ConfirmModal>
       ) : null}
     </div>

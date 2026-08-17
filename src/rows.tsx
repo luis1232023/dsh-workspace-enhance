@@ -46,7 +46,7 @@ export function ProjectRow({
         <button
           type="button"
           className="dwe-iconbtn"
-          title="新建会话"
+          title="新建任务"
           onClick={(e) => {
             e.stopPropagation();
             onAddSession();
@@ -93,7 +93,7 @@ export function SessionRow({
       onClick={() => onOpen(session.id)}
     >
       <span className="dwe-slot">
-        <SessionStatusDot session={session} />
+        <SessionStatusDot session={session} current={current} />
       </span>
       <span className="dwe-title">{session.displayTitle}</span>
       <span className="dwe-time">{timeAgo(session.updatedAt)}</span>

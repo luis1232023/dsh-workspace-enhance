@@ -4,7 +4,7 @@
 [![Node](https://img.shields.io/badge/node-%3E%3D18-green.svg)](https://nodejs.org)
 [![CI](https://github.com/luis1232023/dsh-workspace-enhance/actions/workflows/ci.yml/badge.svg)](https://github.com/luis1232023/dsh-workspace-enhance/actions/workflows/ci.yml)
 
-DSH（DeepSeek Harness）Web 界面的侧栏工作区增强插件：以默认工作区浏览器为基础，把左侧栏改造成**工作区文件夹列表**——每个文件夹展开后有 **会话 / 文件 / Git** 三个子 Tab，另加右侧文件预览面板。
+DSH（DeepSeek Harness）Web 界面的侧栏工作区增强插件：以默认工作区浏览器为基础，把左侧栏改造成**工作区文件夹列表**——每个文件夹展开后有 **任务 / 文件 / Git** 三个子 Tab，另加右侧文件预览面板。
 
 ## 源码位置与结构
 
@@ -45,7 +45,7 @@ dsh-workspace-enhance/
 
 | 模块 | 说明 |
 |---|---|
-| 会话 | 每个工作区文件夹下的会话：打开 / 重命名 / 归档 / 彻底删除（host 删日志，二次确认）；文件夹行：新建会话 / 重命名 / 删除工作区；顶部 ＋新会话 |
+| 任务 | 每个工作区文件夹下的任务（会话）：打开 / 重命名 / 归档 / 彻底删除（host 删日志，二次确认）；文件夹行：新建任务 / 重命名 / 删除工作区；顶部 ＋新任务 |
 | 文件 | 以该文件夹为根的文件树（懒加载、dot 按钮切换显示隐藏文件），点击文件在右侧预览：文本语法高亮 / 图片 / 二进制占位 |
 | Git | 顶部 **Changes / Graph** 双视图：Changes=工作区改动列表（点击文件可预览）、Graph=带 ASCII 分支图的提交记录（点击查看单次提交元信息/变更文件/diff）；仅当目录是 git 仓库才显示该 Tab |
 | 区头 | 右侧：搜索（展开式输入 + 内容搜索）、添加工作区（系统目录选择器）、视图选项（按工作区/平铺、最近更新/手动） |
@@ -161,7 +161,7 @@ A：client 半边走 HMR 免刷新热加载；若没生效，确认 `npm run wat
 `npm run build` 后刷新页面。node 半边改动则必须重启 `dsh web`。
 
 **Q：「彻底删除」能恢复吗？**
-A：不能。它由 host 直接删除会话目录，不可恢复，界面有二次确认。
+A：不能。它由 host 直接删除任务（会话）目录，不可恢复，界面有二次确认。
 
 **Q：远程/容器部署时「添加工作区」不可用？**
 A：原生目录选择器在远程/进程内部署可能不可用，此时会回退到手动输入路径。
@@ -172,7 +172,7 @@ profile；它们是本地质量门禁（见 CONTRIBUTING.md 检查清单）。
 
 ## 已知限制
 
-- 会话「彻底删除」由 host 直接删除 `$DSH_HOME/sessions/<scope>/<sessionId>/`
+- 任务「彻底删除」由 host 直接删除 `$DSH_HOME/sessions/<scope>/<sessionId>/`
   目录，不可恢复；工作区记账可能残留该 id，由本插件渲染层过滤。
 - Git 为只读（log/show/status），无写操作；Changes 视图点击文件是在右侧预览，
   不是编辑。

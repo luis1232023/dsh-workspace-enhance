@@ -37,16 +37,18 @@ export function formatDate(iso: string): string {
 /**
  * Status dot for a session row, mirroring the built-in browser: pending
  * interaction = warning dot, running = animated ongoing matrix, otherwise the
- * done dot. Rendered in the row's status slot to the LEFT of the title.
+ * done dot. The CURRENT session's idle dot lights up blue — matching the
+ * folder row's active state — while only non-current idle sessions keep the
+ * gray dot. Rendered in the row's status slot to the LEFT of the title.
  */
-export function SessionStatusDot({ session }: { session: SessionSummary }) {
+export function SessionStatusDot({ session, current }: { session: SessionSummary; current?: boolean }) {
   if (session.pendingInteraction) {
     return <StateDot state="warning" className="dwe-dot-slot" />;
   }
   if (session.running) {
     return <StateDot state="ongoing" className="dwe-dot-slot" />;
   }
-  return <StateDot state="done" className="dwe-dot-slot" />;
+  return <StateDot state="done" className={current ? 'dwe-dot-slot dwe-dot-current' : 'dwe-dot-slot'} />;
 }
 
 export interface MenuItem {

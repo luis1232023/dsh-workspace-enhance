@@ -14,7 +14,7 @@
 
 dsh-workspace-enhance 是 DSH（DeepSeek Harness）Web 界面的侧栏工作区增强插件：
 以默认工作区浏览器为基础，把左侧栏改造成**工作区文件夹列表**，每个文件夹下有
-**会话 / 文件 / Git** 三个子 Tab，另加右侧文件预览面板。
+**任务 / 文件 / Git** 三个子 Tab，另加右侧文件预览面板。
 
 架构速览（详见 [README.md](./README.md)）：
 
@@ -31,7 +31,7 @@ dsh-workspace-enhance 是 DSH（DeepSeek Harness）Web 界面的侧栏工作区�
 | 类型 | 好贡献示例 |
 |---|---|
 | 新功能 | 与默认 DSH 浏览器行为对齐的新能力（复用 `--dsw-*` 样式变量、同一套交互语言） |
-| 缺陷修复 | 会话/文件/Git 面板的 bug、样式错位、边界情况（空目录、非 git 目录、超长路径） |
+| 缺陷修复 | 任务/文件/Git 面板的 bug、样式错位、边界情况（空目录、非 git 目录、超长路径） |
 | 测试 | 为 node 半边端点、store、渲染行为补充集成测试或渲染测试 |
 | 文档 | README / CONTRIBUTING / CHANGELOG / 注释的修正与补全 |
 | 工程质量 | 类型收紧、错误处理、可访问性（键盘操作、aria）、性能（懒加载、大目录截断） |

@@ -3,6 +3,7 @@
  * mocked hooks/api, flushes the async load, then opens a commit detail.
  * Built to CJS by esbuild and run with node.
  */
+import './hook-resolver';
 import { create, act } from 'react-test-renderer';
 import React from 'react';
 import { GitPanel } from '../src/tabs/GitPanel';
@@ -82,10 +83,22 @@ async function main() {
   const json = renderer.toJSON();
   const text = JSON.stringify(json);
   check('list renders', text.includes('main') || text.includes('提交记录'));
-  check('commit row rendered', text.includes(commit.shortHash) && text.includes(commit.subject));
   check('no crash face', !text.includes('data-slot-error'));
 
-  // Open the commit detail through the row's onClick.
+  // GitPanel defaults to the Changes view; switch to Graph to surface the
+  // commit list before asserting on commit rows.
+  await act(async () => {
+    const graphBtn = renderer.root.findAll((n) => {
+      const c = n.props?.children;
+      return Array.isArray(c) ? c.includes('Graph') : c === 'Graph';
+    })[0];
+    if (graphBtn) graphBtn.props.onClick();
+  });
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, 80));
+  });
+  const graphText = JSON.stringify(renderer.toJSON());
+  check('commit row rendered', graphText.includes(commit.shortHash) && graphText.includes(commit.subject));
   const row = renderer.root.findAll((n) => n.props?.className === 'dwe-git-commit')[0];
   check('found commit row', !!row);
   if (row) {

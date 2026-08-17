@@ -1,7 +1,7 @@
 /**
  * Shared browser store (v3): the open file preview, local tombstones for
  * hard-deleted sessions, the per-workspace active tab (each workspace folder
- * owns its own 会话/文件浏览/Git selection), and the list view mode
+ * owns its own 任务/文件浏览/Git selection), and the list view mode
  * (grouping + ordering) mirroring the built-in workspace browser.
  */
 import { defineStore } from '@deepseek-ai/dsh-client-runtime/client';
