@@ -21,6 +21,10 @@
 - 功能：文件树新增彩色图标——文件夹为 Windows 资源管理器风格的黄色文件夹
   （区分展开/收起），文件按扩展名区分类型（JS/TS/JSON/Markdown/图片/文本/
   配置/代码/通用），全部为内联 SVG（`src/fileIcons.tsx`）。
+- 功能：Markdown 文件在右侧预览默认渲染为 HTML 预览（GFM 语法：标题/表格/
+  任务列表/代码块语法高亮），顶部「预览 / 源码」Tab 可切换；渲染管线
+  （micromark + mdast/hast）与 highlight.js 一样内联打包进 client bundle
+  （新增 devDependencies 声明，`src/markdown.ts`）。
 - README：新增徽章、贡献指引、Staying informed 与 FAQ 小节。
 
 ### 变更

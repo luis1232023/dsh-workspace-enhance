@@ -46,7 +46,12 @@
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
+    "hast-util-to-html": "^9.0.5",
     "highlight.js": "^11.10.0",
+    "mdast-util-from-markdown": "^2.0.3",
+    "mdast-util-gfm": "^3.1.0",
+    "mdast-util-to-hast": "^13.2.1",
+    "micromark-extension-gfm": "^3.0.0",
     "typescript": "^5.6.3"
   },
   "peerDependencies": {

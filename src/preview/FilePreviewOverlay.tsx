@@ -5,11 +5,12 @@
  * loading/error states. The inject face arrives as top-level props (spread by
  * the renderer); the overlay only needs the store for preview state.
  */
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { GlobalStandardProps, PropsStore } from '@deepseek-ai/dsh-client-ui-slots';
 import type { EnhanceStoreHandle } from '../store';
 import type { EnhanceInjected } from '../injected';
 import { highlightCode } from '../highlight';
+import { markdownToHtml } from '../markdown';
 import { formatSize } from '../ui';
 import { closePreview } from '../preview';
 
@@ -20,6 +21,13 @@ export type FilePreviewOverlayProps = GlobalStandardProps &
 export function FilePreviewOverlay(props: FilePreviewOverlayProps) {
   const { useStore, actions } = props;
   const preview = useStore((s) => s.preview);
+  // Markdown files default to the rendered preview; 源码 switches to source.
+  const [mdView, setMdView] = useState<'preview' | 'source'>('preview');
+
+  // Reset to the rendered preview whenever a different file is opened.
+  useEffect(() => {
+    setMdView('preview');
+  }, [preview?.path]);
 
   // Esc closes the panel.
   useEffect(() => {
@@ -34,6 +42,12 @@ export function FilePreviewOverlay(props: FilePreviewOverlayProps) {
   const html = useMemo(() => {
     if (!preview || preview.status !== 'ready' || preview.read?.kind !== 'text') return '';
     return highlightCode(preview.read.content, preview.read.language || undefined);
+  }, [preview]);
+
+  const mdHtml = useMemo(() => {
+    if (!preview || preview.status !== 'ready' || preview.read?.kind !== 'text') return '';
+    if (preview.read.language !== 'markdown') return '';
+    return markdownToHtml(preview.read.content);
   }, [preview]);
 
   if (!preview) return null;
@@ -52,15 +66,42 @@ export function FilePreviewOverlay(props: FilePreviewOverlayProps) {
     const read = preview.read;
     if (!read) return null;
     if (read.kind === 'text') {
+      const isMd = read.language === 'markdown';
       return (
-        <pre className="dwe-preview-code">
-          <code dangerouslySetInnerHTML={{ __html: html }} />
+        <>
+          {isMd ? (
+            <div className="dwe-preview-tabs">
+              <button
+                type="button"
+                className="dwe-preview-tab"
+                data-active={mdView === 'preview' || undefined}
+                onClick={() => setMdView('preview')}
+              >
+                预览
+              </button>
+              <button
+                type="button"
+                className="dwe-preview-tab"
+                data-active={mdView === 'source' || undefined}
+                onClick={() => setMdView('source')}
+              >
+                源码
+              </button>
+            </div>
+          ) : null}
+          {isMd && mdView === 'preview' ? (
+            <div className="dwe-preview-md" dangerouslySetInnerHTML={{ __html: mdHtml }} />
+          ) : (
+            <pre className="dwe-preview-code">
+              <code dangerouslySetInnerHTML={{ __html: html }} />
+            </pre>
+          )}
           {read.truncated ? (
             <div className="dwe-hint" style={{ padding: '8px 0' }}>
               ⚠ 文件较大，仅显示前 {formatSize(512 * 1024)}（共 {formatSize(read.size)}）。
             </div>
           ) : null}
-        </pre>
+        </>
       );
     }
     if (read.kind === 'image') {
