@@ -15,6 +15,9 @@
 - 工程规范：`package.json` 补全 `repository` / `homepage` / `keywords` /
   `author` / `bugs` / `engines`，新增 `typecheck` 与 `test` 脚本。
 - CI：`.github/workflows/ci.yml`（install → typecheck → build → test）。
+- 功能：Git Graph 视图新增分支选择列表（顶部左侧一行，默认选中当前分支），
+  切换分支后重新拉取该分支的提交图；新增只读 RPC 端点 `git/branches`，
+  `git/log` 支持按分支过滤。
 - README：新增徽章、贡献指引、Staying informed 与 FAQ 小节。
 
 ### 变更

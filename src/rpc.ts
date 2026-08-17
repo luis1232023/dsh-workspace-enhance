@@ -13,6 +13,7 @@ import type {
   FsListResult,
   FsReadResult,
   FsRoot,
+  GitBranchesResult,
   GitLogResult,
   GitShowResult,
   GitStatusResult,
@@ -49,10 +50,11 @@ export const api = (ctx: EnhanceClientContext) => ({
   fsRoot: () => call<FsRoot>(ctx, 'fs/root', {}),
   fsList: (path?: string) => call<FsListResult>(ctx, 'fs/list', { path }),
   fsRead: (path: string) => call<FsReadResult>(ctx, 'fs/read', { path }),
-  gitLog: (path: string, count?: number, graph?: boolean) =>
-    call<GitLogResult>(ctx, 'git/log', { path, count, graph }),
+  gitLog: (path: string, count?: number, graph?: boolean, branch?: string) =>
+    call<GitLogResult>(ctx, 'git/log', { path, count, graph, branch }),
   gitShow: (path: string, hash: string) => call<GitShowResult>(ctx, 'git/show', { path, hash }),
   gitStatus: (path: string) => call<GitStatusResult>(ctx, 'git/status', { path }),
+  gitBranches: (path: string) => call<GitBranchesResult>(ctx, 'git/branches', { path }),
   sessionDelete: (sessionId: string) => call<SessionDeleteResult>(ctx, 'session/delete', { sessionId }),
   debugReport: (kind: string, message: string, detail: string, stack: string) =>
     call<{ written: true }>(ctx, 'debug/report', { kind, message, detail, stack }),

@@ -36,8 +36,9 @@ dsh-workspace-enhance/
 
 架构：**node 半边**在宿主进程注册通用 RPC 通道 `/dsh-workspace-enhance`
 （`ctx.connection.rpc.handle`，loopback 信任），endpoints：`fs/root`、`fs/list`、
-`fs/read`、`git/log`（含 `--graph`）、`git/show`、`git/status`、`session/delete`、
-`debug/report`。**client 半边**注册两个槽位：`sidebar.workspaces`（`priority: -1`
+`fs/read`、`git/log`（含 `--graph`、支持按分支过滤）、`git/show`、`git/status`、
+`git/branches`、`session/delete`、`debug/report`。**client 半边**注册两个槽位：
+`sidebar.workspaces`（`priority: -1`
 遮蔽内置浏览器）渲染文件夹/子 Tab 区域；`shell.overlay`（additive 列表槽）渲染
 右侧文件预览面板。
 
@@ -47,7 +48,7 @@ dsh-workspace-enhance/
 |---|---|
 | 任务 | 每个工作区文件夹下的任务（会话）：打开 / 重命名 / 归档 / 彻底删除（host 删日志，二次确认）；文件夹行：新建任务 / 重命名 / 删除工作区；顶部 ＋新任务 |
 | 文件 | 以该文件夹为根的文件树（懒加载、dot 按钮切换显示隐藏文件），点击文件在右侧预览：文本语法高亮 / 图片 / 二进制占位 |
-| Git | 顶部 **Changes / Graph** 双视图：Changes=工作区改动列表（点击文件可预览）、Graph=带 ASCII 分支图的提交记录（点击查看单次提交元信息/变更文件/diff）；仅当目录是 git 仓库才显示该 Tab |
+| Git | 顶部 **Changes / Graph** 双视图：Changes=工作区改动列表（点击文件可预览）、Graph=带 ASCII 分支图的提交记录（顶部左侧分支选择列表，默认当前分支，切换后重拉该分支提交图；点击查看单次提交元信息/变更文件/diff）；仅当目录是 git 仓库才显示该 Tab |
 | 区头 | 右侧：搜索（展开式输入 + 内容搜索）、添加工作区（系统目录选择器）、视图选项（按工作区/平铺、最近更新/手动） |
 | 对齐默认 | 文件夹行 34px、会话行 32px、hover 行为、运行中会话的 8 格矩阵动画点、激活下划线 -1px 的子 Tab、空闲会话灰色状态点 |
 

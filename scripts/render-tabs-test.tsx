@@ -112,6 +112,12 @@ const fakeApi = {
     ],
     error: undefined,
   }),
+  gitBranches: async () => ({
+    isRepo: true,
+    branches: ['main'],
+    current: 'main',
+    error: undefined,
+  }),
   gitShow: async () => ({
     isRepo: true,
     meta: { hash: 'abc', shortHash: 'abc1234', author: 't', email: 't@t', date: '2026-08-16T10:00:00+08:00', committer: 't', committerEmail: 't@t', commitDate: '2026-08-16T10:00:00+08:00', subject: 'a commit', body: '', refs: 'HEAD -> main' },

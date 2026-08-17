@@ -52,6 +52,8 @@ export function GitPanel({
   const [view, setView] = useState<'changes' | 'graph'>('changes');
   const [status, setStatus] = useState<GitStatusResult | null>(null);
   const [commits, setCommits] = useState<GitCommit[]>([]);
+  const [branches, setBranches] = useState<string[]>([]);
+  const [branch, setBranch] = useState<string>('');
   const [logError, setLogError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
@@ -66,8 +68,21 @@ export function GitPanel({
     setSelected(null);
     setShow(null);
     try {
-      const [st, lg] = await Promise.all([api.gitStatus(dir), api.gitLog(dir, 100, true)]);
+      const [st, lg, br] = await Promise.all([
+        api.gitStatus(dir),
+        api.gitLog(dir, 100, true),
+        api.gitBranches(dir),
+      ]);
       setStatus(st);
+      if (br.isRepo) {
+        setBranches(br.branches);
+        // Default the branch selector to the current branch (fall back to the
+        // first branch when the current one is missing, e.g. detached HEAD).
+        setBranch(br.current && br.branches.includes(br.current) ? br.current : (br.branches[0] ?? ''));
+      } else {
+        setBranches([]);
+        setBranch('');
+      }
       if (lg.isRepo) setCommits(lg.commits);
       else {
         setCommits([]);
@@ -77,6 +92,8 @@ export function GitPanel({
       setLogError(e instanceof Error ? e.message : String(e));
       setStatus(null);
       setCommits([]);
+      setBranches([]);
+      setBranch('');
     } finally {
       setLoading(false);
     }
@@ -86,6 +103,28 @@ export function GitPanel({
     void loadRepo(repoPath);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [repoPath, loadKey]);
+
+  /** Re-fetch the commit graph for the selected branch. */
+  const selectBranch = async (name: string) => {
+    setBranch(name);
+    setSelected(null);
+    setShow(null);
+    setLoading(true);
+    setLogError(null);
+    try {
+      const lg = await api.gitLog(repoPath, 100, true, name);
+      if (lg.isRepo) setCommits(lg.commits);
+      else {
+        setCommits([]);
+        setLogError(lg.error ?? '加载提交失败');
+      }
+    } catch (e) {
+      setLogError(e instanceof Error ? e.message : String(e));
+      setCommits([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const openCommit = async (hash: string) => {
     setSelected(hash);
@@ -280,6 +319,24 @@ export function GitPanel({
         </>
       ) : (
         <>
+          {/* Branch selector row below the Changes/Graph tabs (left-aligned),
+              defaulting to the current branch; switching re-fetches the graph. */}
+          <div className="dwe-git-branchbar">
+            <select
+              className="dwe-select"
+              value={branch}
+              title="分支"
+              aria-label="分支"
+              onChange={(e) => void selectBranch(e.target.value)}
+            >
+              {branches.length === 0 ? <option value="">（无分支）</option> : null}
+              {branches.map((b) => (
+                <option key={b} value={b}>
+                  {b}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="dwe-git-files">
             {commits.map((c) => (
               <div

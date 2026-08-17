@@ -122,6 +122,33 @@ check('git/show meta', show.isRepo && show.meta && show.meta.subject === 'second
 check('git/show files', show.files.length === 1 && show.files[0].status === 'M');
 check('git/show patch', show.patch.includes('console.log'));
 
+// git/branches + branch-filtered git/log
+const branches = await call('git/branches', { path: repo });
+check('git/branches list', branches.isRepo && branches.branches.includes('main'), JSON.stringify(branches));
+check('git/branches current', branches.current === 'main', JSON.stringify(branches));
+git(['checkout', '-b', 'feature']);
+await fsp.writeFile(path.join(repo, 'feature.txt'), 'f\n', 'utf8');
+git(['add', '-A']);
+git(['-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-m', 'feature commit']);
+const logMainOnly = await call('git/log', { path: repo, count: 10, branch: 'main' });
+check(
+  'git/log branch main filters',
+  logMainOnly.isRepo && logMainOnly.commits.length === 2,
+  JSON.stringify(logMainOnly.commits.map((c) => c.subject)),
+);
+const logFeat = await call('git/log', { path: repo, count: 10, graph: true, branch: 'feature' });
+check(
+  'git/log branch feature graph',
+  logFeat.isRepo && logFeat.commits.length === 3,
+  JSON.stringify(logFeat.commits.map((c) => c.subject)),
+);
+const br2 = await call('git/branches', { path: repo });
+check(
+  'git/branches current after checkout',
+  br2.branches.length === 2 && br2.current === 'feature',
+  JSON.stringify(br2),
+);
+
 // git/log on non-repo
 const notRepo = await call('git/log', { path: os.tmpdir() });
 check('git/log non-repo isRepo=false', notRepo.isRepo === false && typeof notRepo.error === 'string');

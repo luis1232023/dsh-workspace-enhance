@@ -938,6 +938,32 @@ span.dwe-dot-slot[data-state='done'].dwe-dot-current {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
+/* Branch selector row inside the Graph view (left-aligned, 12px like tabs) */
+.dwe-git-branchbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 2px;
+  flex: none;
+}
+
+.dwe-select {
+  appearance: none;
+  background: var(--dsw-alias-bg-layer-1, #1c1e22);
+  color: var(--dsw-alias-label-primary, #e8eaed);
+  border: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.22));
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1;
+  padding: 4px 8px;
+  max-width: 200px;
+  cursor: pointer;
+}
+
+.dwe-select:hover {
+  border-color: var(--dsw-alias-brand-primary, #4f8cff);
+}
+
 .dwe-git-graph {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color: var(--dsw-alias-label-tertiary, #8a8f98);

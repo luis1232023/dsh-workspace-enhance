@@ -64,6 +64,13 @@ export interface GitStatusResult {
   error?: string;
 }
 
+export interface GitBranchesResult {
+  isRepo: boolean;
+  branches: string[];
+  current?: string;
+  error?: string;
+}
+
 export interface GitShowFile {
   status: string;
   path: string;

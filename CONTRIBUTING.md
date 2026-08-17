@@ -20,7 +20,8 @@ dsh-workspace-enhance 是 DSH（DeepSeek Harness）Web 界面的侧栏工作区�
 
 - **node 半边**（`lib/index.js`，宿主进程运行）：注册通用 RPC 通道
   `/dsh-workspace-enhance`，endpoints：`fs/root`、`fs/list`、`fs/read`、
-  `git/log`、`git/show`、`git/status`、`session/delete`、`debug/report`。
+  `git/log`、`git/show`、`git/status`、`git/branches`、`session/delete`、
+  `debug/report`。
 - **client 半边**（`src/`，浏览器运行，构建产物为 `lib/client.js`）：注册
   `sidebar.workspaces`（`priority: -1` 遮蔽内置浏览器）与 `shell.overlay` 两个槽位。
 

@@ -41,6 +41,12 @@ const api = {
     error: undefined,
   }),
   gitLog: async () => ({ isRepo: true, commits: [commit], error: undefined }),
+  gitBranches: async () => ({
+    isRepo: true,
+    branches: ['main', 'feature'],
+    current: 'main',
+    error: undefined,
+  }),
   gitShow: async () => ({
     isRepo: true,
     meta: { ...commit, body: 'body text', committer: 't', committerEmail: 't@t', commitDate: commit.date },
@@ -99,8 +105,23 @@ async function main() {
   });
   const graphText = JSON.stringify(renderer.toJSON());
   check('commit row rendered', graphText.includes(commit.shortHash) && graphText.includes(commit.subject));
+  check('branch selector lists branches', graphText.includes('feature') && graphText.includes('main'));
   const row = renderer.root.findAll((n) => n.props?.className === 'dwe-git-commit')[0];
   check('found commit row', !!row);
+
+  // Branch switch: selecting another branch re-fetches and keeps the graph.
+  const sel = renderer.root.findAll((n) => n.props?.className === 'dwe-select')[0];
+  check('branch selector found', !!sel);
+  if (sel) {
+    await act(async () => {
+      sel.props.onChange({ target: { value: 'feature' } });
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 80));
+    });
+    const afterSwitch = JSON.stringify(renderer.toJSON());
+    check('branch switch keeps graph', afterSwitch.includes(commit.shortHash));
+  }
   if (row) {
     await act(async () => {
       row.props.onClick();
