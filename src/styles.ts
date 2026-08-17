@@ -304,6 +304,9 @@ span.dwe-dot-slot[data-state='done'].dwe-dot-current {
 .dwe-session-row .dwe-title {
   flex: 1;
   margin: 0 6px 0 4px;
+  /* Match the sub-tab label size: text below the tabs is the same size as
+     the tab text. */
+  font-size: 12px;
 }
 
 .dwe-time {
@@ -494,7 +497,7 @@ span.dwe-dot-slot[data-state='done'].dwe-dot-current {
 }
 
 .dwe-folder-tabs .dwe-tab {
-  font-size: 11.5px;
+  font-size: 12px;
   padding: 5px 10px 7px;
 }
 
@@ -606,7 +609,7 @@ span.dwe-dot-slot[data-state='done'].dwe-dot-current {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--dsw-alias-label-primary, #e8eaed);
 }
 
@@ -966,7 +969,7 @@ span.dwe-dot-slot[data-state='done'].dwe-dot-current {
 }
 
 .dwe-git-subject {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--dsw-alias-label-primary, #e8eaed);
   overflow: hidden;
   text-overflow: ellipsis;
