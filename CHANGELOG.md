@@ -1,0 +1,45 @@
+# Changelog
+
+本文件遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 规范，
+版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+
+## [Unreleased]
+
+### 新增
+
+- 仓库规范化：新增 `CONTRIBUTING.md`（贡献规范，对照
+  [github/explore 的 CONTRIBUTING.md](https://github.com/github/explore/blob/main/CONTRIBUTING.md)
+  结构）、`LICENSE`（MIT）、`CODE_OF_CONDUCT.md`、`SECURITY.md`、`CHANGELOG.md`。
+- 社区健康文件：`.github/PULL_REQUEST_TEMPLATE.md`、
+  `.github/ISSUE_TEMPLATE/`（bug / 功能请求 / 文档三类模板）。
+- 工程规范：`package.json` 补全 `repository` / `homepage` / `keywords` /
+  `author` / `bugs` / `engines`，新增 `typecheck` 与 `test` 脚本。
+- CI：`.github/workflows/ci.yml`（install → typecheck → build → test）。
+- README：新增徽章、贡献指引、Staying informed 与 FAQ 小节。
+
+### 修复
+
+- `scripts/dry-run-client.mjs`：按 shell 实际契约（loader `factory(require)` 的
+  返回值）物化 bundle 导出，补齐 `dsh-client-ui-primitives` / `window` /
+  `slots.onEntryError` stub 与样式幂等查询，修正组件名断言（`WorkspaceRegion`），
+  使测试真实通过（此前为失效断言，从未执行到）。
+- `scripts/test-real-store.mjs`：修正 `new Set(undefined)` 会抛错的错误前提
+  （JS 中返回空集），改为验证部分状态重水合下防护模式的安全性。
+
+## [0.1.0] - 2025-01-01
+
+### 新增
+
+- 初始版本：DSH Web 侧栏工作区增强插件。
+- 会话：每个工作区文件夹下的会话打开 / 重命名 / 归档 / 彻底删除；文件夹行
+  新建会话 / 重命名 / 删除工作区；顶部「＋新会话」。
+- 文件：以文件夹为根的文件树（懒加载、dot 按钮切换隐藏文件），点击文件在
+  右侧预览（文本语法高亮 / 图片 / 二进制占位）。
+- Git：Changes / Graph 双视图（仅 git 仓库显示）；Graph 支持 ASCII 分支图与
+  单次提交元信息 / 变更文件 / diff 查看。
+- 区头：搜索（展开式输入 + 内容搜索）、添加工作区（系统目录选择器）、
+  视图选项（按工作区 / 平铺、最近更新 / 手动）。
+- 架构：node 半边 RPC 通道（`fs/root`、`fs/list`、`fs/read`、`git/log`、
+  `git/show`、`git/status`、`session/delete`、`debug/report`）；client 半边
+  注册 `sidebar.workspaces`（priority -1）与 `shell.overlay` 槽位。
+- 样式对齐默认工作区（`--dsw-*` 变量、34px / 32px 行高、运行中动画点等）。

@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    # build.mjs 硬编码 esbuild 的 win32-x64 原生二进制，因此构建必须在 Windows
+    # runner 上执行（与本地开发环境一致）。
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --legacy-peer-deps
+
+      - name: Build client bundle
+        run: npm run build
+
+      - name: Test — node half integration
+        run: node scripts/test-node.mjs
+
+      - name: Test — client bundle dry-run
+        run: node scripts/dry-run-client.mjs
+
+  # 说明：`npm run typecheck` 与 `node scripts/test-real-store.mjs` 依赖本机 DSH
+  # profile 中的类型与运行时（tsconfig paths / createRequire 指向
+  # C:/Users/yicheng/.dsh/profiles），无法在 CI 沙箱运行，作为本地质量门禁，
+  # 见 CONTRIBUTING.md 的「贡献前检查清单」。

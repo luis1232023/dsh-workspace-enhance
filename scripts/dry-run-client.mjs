@@ -6,7 +6,8 @@
  * Verifies, without a browser/server:
  *   - the bundle registers via window.__ModuleLoader__.load with our id
  *   - the factory materializes (highlight.js registration, externals resolve)
- *   - exports { name, inject, apply } match the loader's expectations
+ *   - exports { name, inject, apply } match the loader's expectations — taken
+ *     from the factory return value, exactly as the shell consumes it
  *   - apply() injects style and registers both slot contributions with the
  *     right priority / list id / store / inject face
  *
@@ -31,11 +32,16 @@ const fakeWindow = {
       registered = spec;
     },
   },
+  // apply() attaches error listeners on the real window.
+  addEventListener: () => {},
+  removeEventListener: () => {},
 };
 globalThis.window = fakeWindow;
 
 const requireStub = (specifier) => {
-  if (specifier === 'react') return { createElement: () => null, Fragment: Symbol('Fragment') };
+  if (specifier === 'react') {
+    return { createElement: () => null, Fragment: Symbol('Fragment'), Component: class {} };
+  }
   if (specifier === 'react/jsx-runtime') return { jsx: () => null, jsxs: () => null, Fragment: Symbol('Fragment') };
   if (specifier === '@deepseek-ai/dsh-client-runtime/client') {
     return {
@@ -43,13 +49,21 @@ const requireStub = (specifier) => {
       // types only — nothing else is used at runtime
     };
   }
+  if (specifier === '@deepseek-ai/dsh-client-ui-primitives') {
+    // Components/icons are only dereferenced at render time; a no-op proxy
+    // lets the module evaluate and apply() register the slots without a DOM.
+    return new Proxy({}, { get: () => () => {} });
+  }
   throw new Error(`unexpected external require: ${specifier}`);
 };
 
 // ── document stub (only ensureStyle touches it) ───────────────────────────
 const styleTags = [];
 const fakeDocument = {
-  querySelector: () => null,
+  // Models the real DOM: ensureStyle() skips injection once the tag exists,
+  // which is what the idempotency check below asserts.
+  querySelector: (sel) =>
+    sel === 'style[data-plugin-css="dsh-workspace-enhance-css"]' ? styleTags[0] ?? null : null,
   createElement: (tag) => ({
     tagName: tag,
     attrs: {},
@@ -85,20 +99,22 @@ const fakeCtx = {
       registrations.push({ options, componentName: component?.name ?? 'anonymous' });
       return () => {};
     },
+    onEntryError: () => {},
   },
   sessions: {},
   workspaces: {},
   connection: {},
 };
 
-// ── execute the bundle through its own factory ────────────────────────────
-const factorySource = `(function(){${code}\nreturn module.exports;})`;
-// The bundle body uses `require` and `module`/`exports`; run it via the
-// loader-shaped factory the same way the shell does.
+// ── execute the bundle the way the shell does ─────────────────────────────
+// The bundle body only registers itself via window.__ModuleLoader__.load(...);
+// exports are assigned inside the factory closure and returned from it. The
+// shell calls factory(require) and consumes the return value, so we run the
+// bundle once to capture the spec, then materialize the module via the factory.
 const runBundle = new Function('require', 'module', 'exports', 'window', 'document', code);
 const moduleObj = { exports: {} };
 runBundle(requireStub, moduleObj, moduleObj.exports, fakeWindow, fakeDocument);
-const exports_ = moduleObj.exports;
+const exports_ = registered?.factory ? registered.factory(requireStub) : moduleObj.exports;
 
 let failures = 0;
 const check = (name, cond, extra) => {
@@ -133,7 +149,7 @@ if (captured.sidebar) {
   const reg = registrations[0];
   check('sidebar registration priority -1', reg?.options?.priority === -1, String(reg?.options?.priority));
   check('sidebar registration name', reg?.options?.name === 'sidebar.workspaces');
-  check('sidebar component', reg?.componentName === 'WorkspaceTabs', String(reg?.componentName));
+  check('sidebar component', reg?.componentName === 'WorkspaceRegion', String(reg?.componentName));
   check('sidebar store declared', reg?.options?.store != null);
   if (reg?.options?.inject) {
     const face = reg.options.inject({

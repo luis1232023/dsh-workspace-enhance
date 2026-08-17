@@ -10,17 +10,44 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "lib",
+    "lib/index.js",
+    "lib/client.js",
     "cordis.patch.yml"
   ],
   "license": "MIT",
+  "author": "luis",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "plugin",
+    "workspace",
+    "sidebar",
+    "file-explorer",
+    "git"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/luis1232023/dsh-workspace-enhance.git"
+  },
+  "homepage": "https://github.com/luis1232023/dsh-workspace-enhance",
+  "bugs": {
+    "url": "https://github.com/luis1232023/dsh-workspace-enhance/issues"
+  },
   "scripts": {
     "build": "node build.mjs",
-    "watch": "node build.mjs --watch"
+    "watch": "node build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test-node.mjs && node scripts/dry-run-client.mjs && node scripts/test-real-store.mjs",
+    "prepublishOnly": "node build.mjs",
+    "prepare": "node build.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
-    "highlight.js": "^11.10.0"
+    "highlight.js": "^11.10.0",
+    "typescript": "^5.6.3"
   },
   "peerDependencies": {
     "react": "^18.2.0",

@@ -127,16 +127,10 @@ try {
   const snap = store3.getSnapshot();
   check('old-shape rehydrate survives', snap.tab === 'files');
   check('old-shape missing key is undefined', snap.deletedSessionIds === undefined);
-  // components must guard this: new Set(undefined) would crash — this is the
-  // exact failure mode the session list hits if a partial state rehydrates.
-  let setCrash = false;
-  try {
-    const s = new Set(snap.deletedSessionIds);
-    void s;
-  } catch {
-    setCrash = true;
-  }
-  check('new Set(undefined) would crash', setCrash === true);
+  // Rehydration with a partial (old-shaped) state leaves newer keys undefined.
+  // The session list consumes this via `new Set(deletedSessionIds)`; in JS
+  // `new Set(undefined)` is an empty set, so the guard pattern is safe.
+  check('missing key is safe under new Set(undefined)', new Set(snap.deletedSessionIds).size === 0);
 } catch (e) {
   check('old-shape rehydrate survives', false, String(e));
 }

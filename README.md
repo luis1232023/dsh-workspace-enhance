@@ -1,5 +1,9 @@
 # dsh-workspace-enhance（dsh工作区加强）
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/luis1232023/dsh-workspace-enhance/blob/main/LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D18-green.svg)](https://nodejs.org)
+[![CI](https://github.com/luis1232023/dsh-workspace-enhance/actions/workflows/ci.yml/badge.svg)](https://github.com/luis1232023/dsh-workspace-enhance/actions/workflows/ci.yml)
+
 DSH（DeepSeek Harness）Web 界面的侧栏工作区增强插件：以默认工作区浏览器为基础，把左侧栏改造成**工作区文件夹列表**——每个文件夹展开后有 **会话 / 文件 / Git** 三个子 Tab，另加右侧文件预览面板。
 
 ## 源码位置与结构
@@ -12,6 +16,9 @@ dsh-workspace-enhance/
 ├── cordis.patch.yml        # bundle patch：向 profile 注入一行插件配置
 ├── build.mjs               # 构建脚本（esbuild 原生二进制，产出 web2 ModuleLoader 格式 bundle）
 ├── tsconfig.json           # 类型检查配置（paths 指向 profile 内的 @deepseek-ai 类型）
+├── CONTRIBUTING.md         # 贡献规范（贡献前检查清单 / 提交流程，请先阅读）
+├── LICENSE / CODE_OF_CONDUCT.md / SECURITY.md / CHANGELOG.md
+├── .github/                # PR / Issue 模板与 CI（.github/workflows/ci.yml）
 ├── lib/
 │   ├── index.js            # node 半边（宿主进程运行）：RPC 通道 + fs/git/会话删除
 │   └── client.js           # client 半边（浏览器运行）：由 src/ 构建，勿手改
@@ -107,10 +114,14 @@ npm install --ignore-scripts --legacy-peer-deps
 # 构建 / 监听（client 半边改动）
 npm run build          # 或 npm run watch（HMR 免刷新热加载浏览器半边）
 
+# 类型检查（tsc strict；依赖本机 profile 内的 @deepseek-ai 类型）
+npm run typecheck
+
 # 测试
+npm test               # 聚合：node 半边集成测试 + client 干跑 + 真实 store 测试（需 profile）
 node scripts/test-node.mjs        # node 半边集成测试（需本机 git）
 node scripts/dry-run-client.mjs   # client bundle 干跑（ModuleLoader 格式校验）
-node scripts/test-real-store.mjs  # 真实 store 引擎 + persist 测试
+node scripts/test-real-store.mjs  # 真实 store 引擎 + persist 测试（需本机 profile）
 # 渲染测试：esbuild 打包 scripts/render-tabs-test.tsx 后运行（见该文件头部注释）
 ```
 
@@ -120,6 +131,45 @@ node scripts/test-real-store.mjs  # 真实 store 引擎 + persist 测试
 沙箱/权限环境下无法写入时需手动复制，或在普通终端执行构建）。**client 半边**改动靠
 HMR 热加载（无需重启）；**node 半边（lib/index.js）改动必须重启 `dsh web`**。
 
+> `npm run typecheck` 与 `npm test`（其中的真实 store 测试）依赖本机 DSH profile
+> 的绝对路径（`tsconfig.json` 的 paths、`scripts/test-real-store.mjs` 的
+> `createRequire`），CI 中只跑不依赖 profile 的部分（见 `.github/workflows/ci.yml`）。
+
+## 贡献
+
+欢迎贡献！请先阅读 **[CONTRIBUTING.md](./CONTRIBUTING.md)**（贡献前检查清单、
+什么算好的贡献、质量与数据完整性、提交流程），并遵守
+**[CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)**。
+
+- Bug / 功能 / 文档问题：按 [Issue 模板](https://github.com/luis1232023/dsh-workspace-enhance/issues/new/choose) 提交
+- 代码改动：按 [PR 模板](https://github.com/luis1232023/dsh-workspace-enhance/pulls) 发起，勾选检查清单
+- 安全漏洞：见 [SECURITY.md](./SECURITY.md)（请勿公开披露）
+
+## 保持关注
+
+- Watch 本仓库，关注 Releases 与 [CHANGELOG.md](./CHANGELOG.md)。
+- 功能讨论与使用问题：GitHub Issues / Discussions。
+- 已知边界以本文档「已知限制」为准。
+
+## 常见问题（FAQ）
+
+**Q：为什么 Git Tab 不显示？**
+A：仅当当前工作区文件夹是 git 仓库（`git rev-parse` 成功）时才显示。
+
+**Q：改动 client 半边后界面没变化？**
+A：client 半边走 HMR 免刷新热加载；若没生效，确认 `npm run watch` 在运行，或手动
+`npm run build` 后刷新页面。node 半边改动则必须重启 `dsh web`。
+
+**Q：「彻底删除」能恢复吗？**
+A：不能。它由 host 直接删除会话目录，不可恢复，界面有二次确认。
+
+**Q：远程/容器部署时「添加工作区」不可用？**
+A：原生目录选择器在远程/进程内部署可能不可用，此时会回退到手动输入路径。
+
+**Q：CI 为什么没跑 typecheck？**
+A：`tsc` 的 paths 与真实 store 测试都指向本机 profile 的绝对路径，CI 沙箱没有
+profile；它们是本地质量门禁（见 CONTRIBUTING.md 检查清单）。
+
 ## 已知限制
 
 - 会话「彻底删除」由 host 直接删除 `$DSH_HOME/sessions/<scope>/<sessionId>/`
@@ -127,3 +177,7 @@ HMR 热加载（无需重启）；**node 半边（lib/index.js）改动必须重
 - Git 为只读（log/show/status），无写操作；Changes 视图点击文件是在右侧预览，
   不是编辑。
 - 原生目录选择器在远程/进程内部署可能不可用，此时添加工作区会回退到手动输入路径。
+
+## 许可
+
+[MIT](./LICENSE) © 2025 luis
