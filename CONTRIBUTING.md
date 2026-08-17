@@ -84,7 +84,7 @@ dsh-workspace-enhance 是 DSH（DeepSeek Harness）Web 界面的侧栏工作区�
 - 文档必须与实现一致：README 说支持什么，代码就必须支持什么；不夸大能力。
 - 已知问题必须如实记录到 README 的「已知限制」，而不是隐瞒或绕过。
 - 测试必须真实通过：不允许删改测试来「变绿」，不允许提交未运行的测试。
-- 不引入与仓库无关的依赖；新增依赖需说明理由（如内联打包 highlight.js 与
+- 不引入与仓库无关的依赖；新增依赖需说明理由（如内联打包 prismjs 与
   micromark/mdast 渲染管线进 client bundle 的先例）。
 
 ---
@@ -93,7 +93,7 @@ dsh-workspace-enhance 是 DSH（DeepSeek Harness）Web 界面的侧栏工作区�
 
 ```powershell
 # 1) 前置：本机已安装 DSH，且存在 web profile
-# 2) 安装构建期依赖（esbuild + highlight.js + micromark 管线；会被打进 client
+# 2) 安装构建期依赖（esbuild + prismjs + micromark 管线；会被打进 client
 #    bundle，无需进 profile）
 npm install --ignore-scripts --legacy-peer-deps
 

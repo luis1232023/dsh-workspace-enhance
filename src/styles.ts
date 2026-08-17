@@ -314,7 +314,7 @@ span.dwe-dot-slot[data-state='done'].dwe-dot-current {
   white-space: nowrap;
   color: var(--dsw-alias-label-tertiary, #8a8f98);
   flex: none;
-  font-size: 12px;
+  font-size: 10px;
   line-height: 20px;
   overflow: hidden;
 }
@@ -364,7 +364,7 @@ span.dwe-dot-slot[data-state='done'].dwe-dot-current {
 .dwe-empty {
   color: var(--dsw-alias-label-tertiary, #8a8f98);
   padding: 16px 12px;
-  font-size: 13px;
+  font-size: 10px;
 }
 
 .dwe-search-status {
@@ -549,6 +549,7 @@ span.dwe-dot-slot[data-state='done'].dwe-dot-current {
   min-height: 0;
   overflow: auto;
   padding: 8px;
+  padding-left: 20px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1066,7 +1067,7 @@ span.dwe-dot-slot[data-state='done'].dwe-dot-current {
   font-size: 11px;
   line-height: 1.5;
   color: var(--dsw-alias-label-primary, #e8eaed);
-  background: var(--dsw-alias-bg-layer-1, #1c1e22);
+  background: var(--dsw-alias-markdown-code-block, #fafbfc);
   border: 1px solid var(--dsw-alias-border-l1, rgba(128,128,128,.18));
   border-radius: 6px;
   padding: 8px;
@@ -1136,6 +1137,12 @@ span.dwe-dot-slot[data-state='done'].dwe-dot-current {
   color: var(--dsw-alias-label-primary, #e8eaed);
   white-space: pre;
   tab-size: 2;
+  /* Code surface: follow the host's code-block background (light #f9fafb /
+     dark #1b1b1c) so preview code matches in-app markdown code blocks; used
+     to be transparent, which showed the panel's gray overlay color through. */
+  position: relative; /* line-numbers gutter anchor */
+  background: var(--dsw-alias-markdown-code-block, #fafbfc);
+  border-radius: 8px;
 }
 
 .dwe-preview-code code {
@@ -1217,7 +1224,7 @@ span.dwe-dot-slot[data-state='done'].dwe-dot-current {
 }
 
 .dwe-preview-md pre {
-  background: var(--dsw-alias-bg-layer-1, #1c1e22);
+  background: var(--dsw-alias-markdown-code-block, #fafbfc);
   border-radius: 8px;
   padding: 8px 10px;
   overflow: auto;
@@ -1297,10 +1304,219 @@ span.dwe-dot-slot[data-state='done'].dwe-dot-current {
   gap: 8px;
 }
 
-/* highlight.js theme-neutral: let the app bg show through, keep tokens colored */
-.hljs {
-  background: transparent !important;
-  color: inherit;
+/* ── Prism.js code view: surfaces + palette follow the app theme ── */
+/* Wrapper for the injected <pre>: pads the code "card" inside the body. */
+.dwe-preview-code-wrap {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 12px 12px;
+}
+
+.dwe-preview-code.line-numbers {
+  padding-left: calc(12px + 3.2em);
+  counter-reset: linenumber;
+}
+
+.dwe-preview-code.line-numbers > code {
+  position: relative;
+  display: block;
+  white-space: inherit;
+}
+
+.dwe-preview-code .line-numbers-rows {
+  position: absolute;
+  top: 10px; /* pre top padding */
+  bottom: 10px; /* pre bottom padding */
+  left: 0;
+  width: 3.2em;
+  overflow: hidden;
+  text-align: right;
+  color: var(--dsw-alias-label-tertiary, #8a8f98);
+  border-right: 1px solid var(--dsw-alias-border-l1, rgba(128, 128, 128, 0.22));
+  user-select: none;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.dwe-preview-code .line-numbers-rows > span {
+  display: block;
+  counter-increment: linenumber;
+}
+
+.dwe-preview-code .line-numbers-rows > span::before {
+  content: counter(linenumber);
+  display: block;
+  padding-right: 0.8em;
+}
+
+/* Token palette — follows the active DSH skin (light = default body, dark =
+   body[data-ds-dark-theme]), GitHub-Light / GitHub-Dark flavors. Colors are
+   CSS variables set once per theme below; the .token.* rules that follow
+   stay theme-neutral. Scoped to every surface that renders Prism output —
+   the host's own shiki markdown also uses .token classes, so never style
+   .token unscoped. */
+.dwe-preview-code,
+.dwe-preview-md,
+.dwe-git-patch {
+  --dwe-tok-comment: #6a737d;
+  --dwe-tok-punct: #6a737d;
+  --dwe-tok-prop: #d73a49;
+  --dwe-tok-number: #005cc5;
+  --dwe-tok-string: #032f62;
+  --dwe-tok-operator: #005cc5;
+  --dwe-tok-keyword: #d73a49;
+  --dwe-tok-func: #6f42c1;
+  --dwe-tok-var: #e36209;
+}
+
+body[data-ds-dark-theme] .dwe-preview-code,
+body[data-ds-dark-theme] .dwe-preview-md,
+body[data-ds-dark-theme] .dwe-git-patch {
+  --dwe-tok-comment: #7d8799;
+  --dwe-tok-punct: #9aa4b2;
+  --dwe-tok-prop: #f97583;
+  --dwe-tok-number: #f0883e;
+  --dwe-tok-string: #96d0ff;
+  --dwe-tok-operator: #79b8ff;
+  --dwe-tok-keyword: #ff7b72;
+  --dwe-tok-func: #d2a8ff;
+  --dwe-tok-var: #ffab70;
+}
+
+.dwe-preview-code .token.comment,
+.dwe-preview-code .token.prolog,
+.dwe-preview-code .token.doctype,
+.dwe-preview-code .token.cdata,
+.dwe-preview-md .token.comment,
+.dwe-preview-md .token.prolog,
+.dwe-preview-md .token.doctype,
+.dwe-preview-md .token.cdata,
+.dwe-git-patch .token.comment,
+.dwe-git-patch .token.prolog,
+.dwe-git-patch .token.doctype,
+.dwe-git-patch .token.cdata {
+  color: var(--dwe-tok-comment);
+  font-style: italic;
+}
+
+.dwe-preview-code .token.punctuation,
+.dwe-preview-md .token.punctuation,
+.dwe-git-patch .token.punctuation {
+  color: var(--dwe-tok-punct);
+}
+
+.dwe-preview-code .token.property,
+.dwe-preview-code .token.tag,
+.dwe-preview-code .token.constant,
+.dwe-preview-code .token.symbol,
+.dwe-preview-code .token.deleted,
+.dwe-preview-md .token.property,
+.dwe-preview-md .token.tag,
+.dwe-preview-md .token.constant,
+.dwe-preview-md .token.symbol,
+.dwe-preview-md .token.deleted,
+.dwe-git-patch .token.property,
+.dwe-git-patch .token.tag,
+.dwe-git-patch .token.constant,
+.dwe-git-patch .token.symbol,
+.dwe-git-patch .token.deleted {
+  color: var(--dwe-tok-prop);
+}
+
+.dwe-preview-code .token.boolean,
+.dwe-preview-code .token.number,
+.dwe-preview-md .token.boolean,
+.dwe-preview-md .token.number,
+.dwe-git-patch .token.boolean,
+.dwe-git-patch .token.number {
+  color: var(--dwe-tok-number);
+}
+
+.dwe-preview-code .token.selector,
+.dwe-preview-code .token.attr-name,
+.dwe-preview-code .token.string,
+.dwe-preview-code .token.char,
+.dwe-preview-code .token.builtin,
+.dwe-preview-code .token.inserted,
+.dwe-preview-md .token.selector,
+.dwe-preview-md .token.attr-name,
+.dwe-preview-md .token.string,
+.dwe-preview-md .token.char,
+.dwe-preview-md .token.builtin,
+.dwe-preview-md .token.inserted,
+.dwe-git-patch .token.selector,
+.dwe-git-patch .token.attr-name,
+.dwe-git-patch .token.string,
+.dwe-git-patch .token.char,
+.dwe-git-patch .token.builtin,
+.dwe-git-patch .token.inserted {
+  color: var(--dwe-tok-string);
+}
+
+.dwe-preview-code .token.operator,
+.dwe-preview-code .token.entity,
+.dwe-preview-code .token.url,
+.dwe-preview-code .language-css .token.string,
+.dwe-preview-code .style .token.string,
+.dwe-preview-md .token.operator,
+.dwe-preview-md .token.entity,
+.dwe-preview-md .token.url,
+.dwe-preview-md .language-css .token.string,
+.dwe-preview-md .style .token.string,
+.dwe-git-patch .token.operator,
+.dwe-git-patch .token.entity,
+.dwe-git-patch .token.url,
+.dwe-git-patch .language-css .token.string,
+.dwe-git-patch .style .token.string {
+  color: var(--dwe-tok-operator);
+}
+
+.dwe-preview-code .token.atrule,
+.dwe-preview-code .token.attr-value,
+.dwe-preview-code .token.keyword,
+.dwe-preview-md .token.atrule,
+.dwe-preview-md .token.attr-value,
+.dwe-preview-md .token.keyword,
+.dwe-git-patch .token.atrule,
+.dwe-git-patch .token.attr-value,
+.dwe-git-patch .token.keyword {
+  color: var(--dwe-tok-keyword);
+}
+
+.dwe-preview-code .token.function,
+.dwe-preview-code .token.class-name,
+.dwe-preview-md .token.function,
+.dwe-preview-md .token.class-name,
+.dwe-git-patch .token.function,
+.dwe-git-patch .token.class-name {
+  color: var(--dwe-tok-func);
+}
+
+.dwe-preview-code .token.regex,
+.dwe-preview-code .token.important,
+.dwe-preview-code .token.variable,
+.dwe-preview-md .token.regex,
+.dwe-preview-md .token.important,
+.dwe-preview-md .token.variable,
+.dwe-git-patch .token.regex,
+.dwe-git-patch .token.important,
+.dwe-git-patch .token.variable {
+  color: var(--dwe-tok-var);
+}
+
+.dwe-preview-code .token.important,
+.dwe-preview-code .token.bold,
+.dwe-preview-md .token.important,
+.dwe-preview-md .token.bold,
+.dwe-git-patch .token.important,
+.dwe-git-patch .token.bold {
+  font-weight: 600;
+}
+
+.dwe-preview-code .token.italic,
+.dwe-preview-md .token.italic,
+.dwe-git-patch .token.italic {
+  font-style: italic;
 }
 
 .dwe-sep {

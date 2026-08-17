@@ -27,7 +27,7 @@ dsh-workspace-enhance/
 │   ├── store.ts            # 共享 store（预览、删除墓碑、每文件夹子 Tab、视图模式）
 │   ├── rpc.ts / contract.ts# RPC 调用封装与类型契约
 │   ├── rows.tsx            # 对齐内置样式的文件夹行/会话行
-│   ├── highlight.ts        # highlight.js 语法高亮（内联打包）
+│   ├── highlight.ts        # Prism.js 语法高亮（显式语言 + line-numbers 行号，内联打包）
 │   ├── styles.ts           # 全部样式（对齐默认工作区的 --dsw-* 变量）
 │   ├── tabs/               # WorkspaceRegion / WorkspaceFolderTabs / Sessions / File / Git
 │   └── preview/            # 右侧文件预览面板（shell.overlay 槽位）
@@ -46,7 +46,7 @@ dsh-workspace-enhance/
 
 | 模块 | 说明 |
 |---|---|
-| 任务 | 每个工作区文件夹下的任务（会话）：打开 / 重命名 / 归档 / 彻底删除（host 删日志，二次确认）；文件夹行：新建任务 / 重命名 / 删除工作区；顶部 ＋新任务 |
+| 任务 | 每个工作区文件夹下的任务（会话）：打开 / 重命名 / 归档 / 彻底删除（host 删日志，二次确认）；文件夹行：新建任务 / 重命名 / 删除工作区；顶部 ＋新任务。 |
 | 文件 | 以该文件夹为根的文件树（懒加载、dot 按钮切换显示隐藏文件）；彩色图标：文件夹为 Windows 资源管理器风格的黄色文件夹（开/合两种状态），文件按扩展名区分类型（JS/TS/JSON/Markdown/图片/文本/配置/代码/通用）；点击文件在右侧预览：代码按语言语法高亮、图片、二进制占位；**Markdown 默认渲染 HTML 预览（GFM：标题/表格/代码块高亮），顶部「预览 / 源码」Tab 可切换** |
 | Git | 顶部 **Changes / Graph** 双视图：Changes=工作区改动列表（点击文件可预览）、Graph=带 ASCII 分支图的提交记录（顶部左侧分支选择列表，默认当前分支，切换后重拉该分支提交图；点击查看单次提交元信息/变更文件/diff）；仅当目录是 git 仓库才显示该 Tab |
 | 区头 | 右侧：搜索（展开式输入 + 内容搜索）、添加工作区（系统目录选择器）、视图选项（按工作区/平铺、最近更新/手动） |
@@ -109,7 +109,7 @@ dsh --profile web --dump-config
 ```powershell
 cd D:\luisdesk\other\dsh-workspace-enhance
 
-# 首次：安装构建期依赖（esbuild + highlight.js；会被打进 client bundle，无需进 profile）
+# 首次：安装构建期依赖（esbuild + prismjs；会被打进 client bundle，无需进 profile）
 npm install --ignore-scripts --legacy-peer-deps
 
 # 构建 / 监听（client 半边改动）

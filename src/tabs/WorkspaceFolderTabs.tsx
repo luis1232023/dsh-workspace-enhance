@@ -9,6 +9,7 @@ import type { SnapshotSelectorHook } from '@deepseek-ai/dsh-client-ui-slots';
 import type { EnhanceState } from '../store';
 import type { EnhanceInjected } from '../injected';
 import type { TabId } from '../contract';
+import type { GitStatusResult } from '../contract';
 import { SessionsPanel } from './SessionsPanel';
 import { FileBrowserPanel } from './FileBrowserPanel';
 import { GitPanel } from './GitPanel';
@@ -34,16 +35,20 @@ export function WorkspaceFolderTabs({
   actions,
   face,
 }: WorkspaceFolderTabsProps) {
-  const [gitState, setGitState] = useState<'checking' | 'yes' | 'no'>('checking');
   const deletedSessionIds = useStore((s) => s.deletedSessionIds);
+
+  // ── git facts: is this folder a repo? drives the Git tab ─────────────────
+  const [gitState, setGitState] = useState<'checking' | 'yes' | 'no'>('checking');
 
   // Ask the host whether this folder is a git repository; drives the Git tab.
   useEffect(() => {
     let cancelled = false;
+    setGitState('checking');
     face.api
       .gitStatus(workspace.path)
-      .then((st) => {
-        if (!cancelled) setGitState(st.isRepo ? 'yes' : 'no');
+      .then((st: GitStatusResult) => {
+        if (cancelled) return;
+        setGitState(st.isRepo ? 'yes' : 'no');
       })
       .catch(() => {
         if (!cancelled) setGitState('no');

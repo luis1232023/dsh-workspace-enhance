@@ -424,11 +424,10 @@ export function WorkspaceRegion(props: WorkspaceRegionProps) {
             {workspaces.items.map((w) => {
               const key = `ws:${w.workspaceId}`;
               const open = isExpanded(key);
-              const count = w.sessionIds.filter((id) => sessions.byId[id] && !deleted.has(id)).length;
               return (
                 <div key={w.workspaceId} className="dwe-group-section">
                   <ProjectRow
-                    title={`${w.title}${count > 0 ? ` (${count})` : ''}`}
+                    title={w.title}
                     open={open}
                     active={activeWorkspaceId === w.workspaceId}
                     onToggle={() => toggleExpanded(key)}

@@ -2,14 +2,14 @@
  * Markdown → HTML renderer for the preview panel (GFM).
  *
  * Pipeline: micromark (+ GFM extensions) → mdast → hast → HTML string.
- * Code blocks are syntax-highlighted with the same hljs pipeline as the
+ * Code blocks are syntax-highlighted with the same Prism pipeline as the
  * source view. Raw HTML in the markdown source is escaped by micromark
  * (allowDangerousHtml stays off), so the output only ever contains markup we
  * generated ourselves — the `allowDangerousHtml: true` below only re-enables
  * the `raw` nodes OUR code handler produces.
  *
  * The mdast/hast packages are bundled into lib/client.js at build time
- * (devDependencies), like highlight.js.
+ * (devDependencies), like prismjs.
  */
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import { gfm } from 'micromark-extension-gfm';
@@ -25,7 +25,7 @@ export function markdownToHtml(md: string): string {
   });
   const hast = toHast(tree, {
     handlers: {
-      // Syntax-highlight fenced code blocks with the plugin's hljs pipeline.
+      // Syntax-highlight fenced code blocks with the plugin's Prism pipeline.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       code(state, node: any) {
         const lang = node.lang || '';
@@ -33,7 +33,7 @@ export function markdownToHtml(md: string): string {
         const body = highlightCode(node.value, lang || undefined);
         return {
           type: 'raw',
-          value: `<pre class="${cls}"><code class="hljs ${cls}">${body}</code></pre>`,
+          value: `<pre class="${cls}"><code class="${cls}">${body}</code></pre>`,
           // `raw` is a hast-util-to-html-only node; cast to satisfy toHast's
           // handler return type.
         } as never;

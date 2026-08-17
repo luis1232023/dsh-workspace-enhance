@@ -5,7 +5,7 @@
  *
  * Verifies, without a browser/server:
  *   - the bundle registers via window.__ModuleLoader__.load with our id
- *   - the factory materializes (highlight.js registration, externals resolve)
+ *   - the factory materializes (prism.js registration, externals resolve)
  *   - exports { name, inject, apply } match the loader's expectations — taken
  *     from the factory return value, exactly as the shell consumes it
  *   - apply() injects style and registers both slot contributions with the

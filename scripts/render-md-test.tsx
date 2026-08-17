@@ -68,7 +68,7 @@ async function main() {
   check('markdown preview renders h1', text.includes('<h1') && text.includes('Title'), text.slice(0, 300));
   check('markdown preview renders bold', text.includes('<strong') && text.includes('bold'));
   check('markdown default = rendered preview', text.includes('dwe-preview-md') && !text.includes('dwe-preview-code'));
-  check('code block highlighted', text.includes('language-js') && text.includes('hljs'));
+  check('code block highlighted', text.includes('language-js') && text.includes('token '));
   check('gfm table rendered', text.includes('<table') && text.includes('<th'));
 
   // 源码 tab → highlighted markdown source.
@@ -79,7 +79,7 @@ async function main() {
       sourceTab.props.onClick();
     });
     const srcText = JSON.stringify(renderer.toJSON());
-    check('source view shows highlighted code', srcText.includes('dwe-preview-code') && srcText.includes('hljs'));
+    check('source view shows highlighted code', srcText.includes('dwe-preview-code') && srcText.includes('line-numbers-rows'));
     check('source view hides rendered html', !srcText.includes('<h1'));
   }
 
@@ -112,7 +112,7 @@ async function main() {
   });
   const jsText = JSON.stringify(r2.toJSON());
   check('code file has no md tabs', !jsText.includes('预览') && !jsText.includes('源码'));
-  check('code file highlighted by language', jsText.includes('hljs'));
+  check('code file highlighted by language', jsText.includes('token '));
 
   if (failures === 0) {
     console.log('\nMARKDOWN PREVIEW RENDER TEST PASSED');

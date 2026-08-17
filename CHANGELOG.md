@@ -5,6 +5,11 @@
 
 ## [Unreleased]
 
+### 变更
+
+- UI：移除展开文件夹时的「Agent Workspace 汇总条」（正在工作 Agent 数 / 任务数 / 文件改动数 /
+  当前分支），恢复为直接显示子 Tab 与列表，保持列表紧凑。
+
 ### 新增
 
 - 仓库规范化：新增 `CONTRIBUTING.md`（贡献规范，对照
@@ -23,7 +28,7 @@
   配置/代码/通用），全部为内联 SVG（`src/fileIcons.tsx`）。
 - 功能：Markdown 文件在右侧预览默认渲染为 HTML 预览（GFM 语法：标题/表格/
   任务列表/代码块语法高亮），顶部「预览 / 源码」Tab 可切换；渲染管线
-  （micromark + mdast/hast）与 highlight.js 一样内联打包进 client bundle
+  （micromark + mdast/hast）与 prismjs 一样内联打包进 client bundle
   （新增 devDependencies 声明，`src/markdown.ts`）。
 - README：新增徽章、贡献指引、Staying informed 与 FAQ 小节。
 

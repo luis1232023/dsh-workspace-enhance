@@ -1,15 +1,16 @@
 /**
  * Right-side file preview panel, registered into the additive `shell.overlay`
  * list slot. Renders nothing until a file is opened from the File Browser;
- * supports text (highlight.js), images (data URL), binary placeholders, and
- * loading/error states. The inject face arrives as top-level props (spread by
- * the renderer); the overlay only needs the store for preview state.
+ * supports text (Prism.js with line numbers), images (data URL), binary
+ * placeholders, and loading/error states. The inject face arrives as top-level
+ * props (spread by the renderer); the overlay only needs the store for preview
+ * state.
  */
 import { useEffect, useMemo, useState } from 'react';
 import type { GlobalStandardProps, PropsStore } from '@deepseek-ai/dsh-client-ui-slots';
 import type { EnhanceStoreHandle } from '../store';
 import type { EnhanceInjected } from '../injected';
-import { highlightCode } from '../highlight';
+import { highlightPre } from '../highlight';
 import { markdownToHtml } from '../markdown';
 import { formatSize } from '../ui';
 import { closePreview } from '../preview';
@@ -41,7 +42,8 @@ export function FilePreviewOverlay(props: FilePreviewOverlayProps) {
 
   const html = useMemo(() => {
     if (!preview || preview.status !== 'ready' || preview.read?.kind !== 'text') return '';
-    return highlightCode(preview.read.content, preview.read.language || undefined);
+    // Full <pre> block: Prism tokens + line-numbers gutter.
+    return highlightPre(preview.read.content, preview.read.language || undefined);
   }, [preview]);
 
   const mdHtml = useMemo(() => {
@@ -92,9 +94,7 @@ export function FilePreviewOverlay(props: FilePreviewOverlayProps) {
           {isMd && mdView === 'preview' ? (
             <div className="dwe-preview-md" dangerouslySetInnerHTML={{ __html: mdHtml }} />
           ) : (
-            <pre className="dwe-preview-code">
-              <code dangerouslySetInnerHTML={{ __html: html }} />
-            </pre>
+            <div className="dwe-preview-code-wrap" dangerouslySetInnerHTML={{ __html: html }} />
           )}
           {read.truncated ? (
             <div className="dwe-hint" style={{ padding: '8px 0' }}>
