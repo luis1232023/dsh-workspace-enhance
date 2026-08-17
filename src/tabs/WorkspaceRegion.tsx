@@ -165,7 +165,7 @@ export function WorkspaceRegion(props: WorkspaceRegionProps) {
 
   const isExpanded = (key: string) => expanded[key] ?? true;
   const toggleExpanded = (key: string) =>
-    setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
+    setExpanded((prev) => ({ ...prev, [key]: !(prev[key] ?? true) }));
 
   const runDialog = async (fn: () => Promise<void>) => {
     setBusy(true);
