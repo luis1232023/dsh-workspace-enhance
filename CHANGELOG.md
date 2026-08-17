@@ -18,6 +18,9 @@
 - 功能：Git Graph 视图新增分支选择列表（顶部左侧一行，默认选中当前分支），
   切换分支后重新拉取该分支的提交图；新增只读 RPC 端点 `git/branches`，
   `git/log` 支持按分支过滤。
+- 功能：文件树新增彩色图标——文件夹为 Windows 资源管理器风格的黄色文件夹
+  （区分展开/收起），文件按扩展名区分类型（JS/TS/JSON/Markdown/图片/文本/
+  配置/代码/通用），全部为内联 SVG（`src/fileIcons.tsx`）。
 - README：新增徽章、贡献指引、Staying informed 与 FAQ 小节。
 
 ### 变更

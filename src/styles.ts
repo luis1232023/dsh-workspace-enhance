@@ -900,6 +900,14 @@ span.dwe-dot-slot[data-state='done'].dwe-dot-current {
   color: var(--dsw-alias-label-primary, #e8eaed);
 }
 
+/* Colored file/folder icon slot (16px inline SVG) */
+.dwe-tree-icon {
+  flex: none;
+  display: block;
+  margin: 0 1px;
+  vertical-align: middle;
+}
+
 .dwe-tree-meta {
   font-size: 10.5px;
   color: var(--dsw-alias-label-secondary, #8a8f98);

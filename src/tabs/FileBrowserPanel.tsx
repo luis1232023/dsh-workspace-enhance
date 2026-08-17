@@ -9,6 +9,7 @@ import { IconEllipsisOutline16 } from '@deepseek-ai/dsh-client-ui-primitives';
 import type { FsEntry } from '../contract';
 import type { EnhanceApi } from '../rpc';
 import { Menu, anchorOf, formatSize } from '../ui';
+import { fileIconFor } from '../fileIcons';
 
 export function FileBrowserPanel({
   root,
@@ -86,6 +87,7 @@ export function FileBrowserPanel({
           }}
         >
           <span className="dwe-row-sub">{entry.isDir ? (busy ? '◌' : isOpen ? '▾' : '▸') : ''}</span>
+          {fileIconFor(entry, isOpen)}
           <span className="dwe-tree-label">{entry.name}</span>
           {!entry.isDir ? <span className="dwe-tree-meta">{formatSize(entry.size)}</span> : null}
         </div>
