@@ -167,6 +167,28 @@ export function WorkspaceRegion(props: WorkspaceRegionProps) {
   const toggleExpanded = (key: string) =>
     setExpanded((prev) => ({ ...prev, [key]: !(prev[key] ?? true) }));
 
+  // Clicking a workspace folder switches the right-side task workspace to
+  // that folder: open its most recent session, or connect its blank session
+  // when it has none. Making that session current also lights the folder row
+  // blue (data-active follows the current session's workspace) and makes the
+  // built-in "新会话" button create new sessions in this folder's directory
+  // (startSession resolves the current session's workspace first).
+  const selectWorkspace = (w: WorkspaceView) => {
+    toggleExpanded(`ws:${w.workspaceId}`);
+    const latest = (w.sessionIds as readonly string[])
+      .map((id) => sessions.byId[id])
+      .filter((s) => s && !deleted.has(s.id) && !s.blank)
+      .sort((a, b) => b.updatedAt - a.updatedAt)[0];
+    if (latest) {
+      face.openSession(latest.id);
+    } else {
+      void face
+        .connectWorkspace(w.workspaceId)
+        .then((id) => face.openSession(id))
+        .catch(() => {});
+    }
+  };
+
   const runDialog = async (fn: () => Promise<void>) => {
     setBusy(true);
     setDialogError(null);
@@ -430,7 +452,7 @@ export function WorkspaceRegion(props: WorkspaceRegionProps) {
                     title={w.title}
                     open={open}
                     active={activeWorkspaceId === w.workspaceId}
-                    onToggle={() => toggleExpanded(key)}
+                    onToggle={() => selectWorkspace(w)}
                     onAddSession={() => face.startSession(w.workspaceId)}
                     onMenu={(anchor) => setMenu({ anchor, id: w.workspaceId })}
                   />

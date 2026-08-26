@@ -280,6 +280,13 @@ span.dwe-dot-slot[data-state='done'].dwe-dot-current {
   color: var(--dsw-alias-state-business-primary, #4f8cff);
 }
 
+/* selected workspace folder: blue-tinted row + blue folder icon (mirrors
+   the built-in browser's active-folder treatment, extended to the row) */
+.dwe-row.dwe-project-row[data-active='true'] {
+  background: rgba(79, 140, 255, 0.12);
+  background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #4f8cff) 12%, transparent);
+}
+
 .dwe-folder-slot[data-active='true'] {
   color: var(--dsw-alias-state-business-primary, #4f8cff);
 }
